@@ -61,13 +61,21 @@
         background: #dcdcdc;
     }
 
-    .upload-section, .customization {
+    .upload-section, .customization, .username-edit {
         margin-top: 1.6rem;
     }
 
     label {
         display: block;
         margin-bottom: 0.5rem;
+    }
+
+    input[type=text], input[type=color] {
+        width: 100%;
+        padding: 0.5rem;
+        margin-top: 0.3rem;
+        border-radius: 5px;
+        border: 1px solid #ccc;
     }
 
     button {
@@ -85,9 +93,11 @@
         background: #555;
     }
 
-    #uploadStatus {
-        margin-top: 0.5rem;
+    #fakeUrl {
+        text-align: center;
+        margin-top: 0.7rem;
         font-size: 0.9rem;
+        opacity: 0.7;
     }
 </style>
 </head>
@@ -100,12 +110,21 @@
             <img src="https://via.placeholder.com/100" alt="Avatar">
         </div>
         <h2 id="username">@username</h2>
+        <div id="fakeUrl">yoursite.com/u/username</div>
     </div>
 
     <div class="links-list" id="linksList">
         <a href="https://twitter.com" target="_blank">Twitter</a>
         <a href="https://instagram.com" target="_blank">Instagram</a>
         <a href="https://youtube.com" target="_blank">YouTube</a>
+    </div>
+
+    <div class="username-edit">
+        <h3>Edit Username</h3>
+        <label>Username:
+            <input type="text" id="usernameInput" placeholder="Enter username">
+        </label>
+        <button id="applyUsernameBtn">Apply Username</button>
     </div>
 
     <div class="upload-section">
@@ -139,13 +158,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const uploadStatus = document.getElementById("uploadStatus");
     const applyBtn = document.getElementById("applyStyleBtn");
 
-    // Apply Background + Text Color
+    const usernameDisplay = document.getElementById("username");
+    const fakeUrlDisplay = document.getElementById("fakeUrl");
+    const usernameInput = document.getElementById("usernameInput");
+    const applyUsernameBtn = document.getElementById("applyUsernameBtn");
+
+    // Update username + fake URL + browser URL
+    applyUsernameBtn.addEventListener("click", () => {
+        let newUser = usernameInput.value.trim().toLowerCase();
+        if (!newUser) return;
+
+        newUser = newUser.replace(/[^a-z0-9._]/g, ""); // Clean username
+        usernameDisplay.textContent = "@" + newUser;
+        fakeUrlDisplay.textContent = "yoursite.com/u/" + newUser;
+
+        // Fake URL (no reload)
+        window.history.pushState({}, "", "/u/" + newUser);
+    });
+
+    // Background + text color
     applyBtn.addEventListener("click", () => {
         profileContainer.style.backgroundColor = bgPicker.value;
         profileContainer.style.color = textPicker.value;
     });
 
-    // Mock File Upload
+    // Mock file upload
     uploadBtn.addEventListener("click", () => {
         const file = fileInput.files[0];
         if (!file) {
